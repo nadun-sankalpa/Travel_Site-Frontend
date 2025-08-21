@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NS Travels - Payment Management</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --primary-light: #60a5fa;
+            --secondary: #f97316;
+            --dark-bg: #0f172a;
+            --darker-bg: #0a0f1d;
+            --card-bg: #1e293b;
+            --border: #334155;
+            --text: #f8fafc;
+            --text-light: #cbd5e1;
+            --text-muted: #94a3b8;
+            --success: #22c55e;
+            --warning: #eab308;
+            --danger: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 240px;
+            background-color: var(--darker-bg);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            position: fixed;
+        }
+
+        .logo-container {
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-circle {
+            width: 36px;
+            height: 36px;
+            background-color: var(--primary);
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: white;
+        }
+
+        .logo-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .nav-menu {
+            padding: 1.5rem 0;
+            flex: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1.5rem;
+            color: var(--text-light);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--text);
+        }
+
+        .nav-item.active {
+            background-color: rgba(59, 130, 246, 0.1);
+            color: var(--primary-light);
+            border-left: 3px solid var(--primary);
+        }
+
+        .nav-icon {
+            margin-right: 0.75rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            margin-left: 240px;
+            padding: 1.5rem;
+            width: calc(100% - 240px);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .date {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .search-container {
+            position: relative;
+            width: 300px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.5rem 1rem 0.5rem 2.5rem;
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 9999px;
+            color: var(--text);
+            font-size: 0.875rem;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .notification {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: var(--danger);
+            color: white;
+            font-size: 0.75rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* Stats Cards */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background-color: var(--card-bg);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 0.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .icon-blue {
+            background-color: rgba(59, 130, 246, 0.2);
+            color: var(--primary-light);
+        }
+
+        .icon-green {
+            background-color: rgba(34, 197, 94, 0.2);
+            color: var(--success);
+        }
+
+        .icon-yellow {
+            background-color: rgba(234, 179, 8, 0.2);
+            color: var(--warning);
+        }
+
+        .icon-red {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .stat-trend {
+            margin-top: 0.5rem;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .trend-up {
+            color: var(--success);
+        }
+
+        .trend-down {
+            color: var(--danger);
+        }
+
+        .progress-bar {
+            height: 4px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            margin-top: 0.75rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 2px;
+        }
+
+        .fill-blue {
+            background-color: var(--primary);
+        }
+
+        .fill-green {
+            background-color: var(--success);
+        }
+
+        .fill-yellow {
+            background-color: var(--warning);
+        }
+
+        .fill-red {
+            background-color: var(--danger);
+        }
+
+        /* Payment Management Section */
+        .management-section {
+            background-color: var(--card-bg);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-icon {
+            font-size: 0.75rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-outline:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Filter Section */
+        .filter-section {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-group {
+            flex: 1;
+        }
+
+        .filter-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .filter-select {
+            width: 100%;
+            padding: 0.5rem;
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 0.375rem;
+            color: var(--text);
+            font-size: 0.875rem;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.5rem center;
+            background-size: 1rem;
+            padding-right: 2rem;
+        }
+
+        /* Table Styles */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 1rem;
+            font-size: 0.875rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-light);
+        }
+
+        tr:hover {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .card-number {
+            font-family: monospace;
+        }
+
+        .action-cell {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 0.25rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .edit-btn {
+            background-color: rgba(59, 130, 246, 0.1);
+            color: var(--primary-light);
+        }
+
+        .edit-btn:hover {
+            background-color: rgba(59, 130, 246, 0.2);
+        }
+
+        .delete-btn {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .delete-btn:hover {
+            background-color: rgba(239, 68, 68, 0.2);
+        }
+
+        .empty-state {
+            padding: 3rem;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-text {
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background-color: var(--card-bg);
+            border-radius: 0.5rem;
+            width: 90%;
+            max-width: 500px;
+            transform: translateY(20px) scale(0.95);
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .close-btn:hover {
+            color: var(--text);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 0.375rem;
+            color: var(--text);
+            font-size: 0.875rem;
+            transition: border-color 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .input-row {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .input-row .form-group {
+            flex: 1;
+        }
+
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        /* Delete Confirmation Modal */
+        .delete-modal .modal-body {
+            text-align: center;
+            padding: 2rem 1.5rem;
+        }
+
+        .delete-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            font-size: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 1.5rem;
+        }
+
+        .delete-text {
+            margin-bottom: 1.5rem;
+            color: var(--text-light);
+        }
+
+        /* Card Type Selection Styles */
+        .card-type-selection {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .card-option {
+            position: relative;
+            width: 70px;
+            height: 45px;
+            border-radius: 0.375rem;
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .card-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-option.selected {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+        }
+
+        .card-option.selected::after {
+            content: "✓";
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            width: 14px;
+            height: 14px;
+            background-color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 0.6rem;
+        }
+
+        .card-option img {
+            max-width: 80%;
+            max-height: 80%;
+            object-fit: contain;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 1024px) {
+            .stats-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+
+            .logo-text, .nav-text {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 70px;
+                width: calc(100% - 70px);
+            }
+
+            .nav-item {
+                justify-content: center;
+                padding: 0.75rem;
+            }
+
+            .nav-icon {
+                margin-right: 0;
+            }
+
+            .filter-section {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .search-container {
+                width: 100%;
+            }
+
+            .action-buttons {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .input-row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="logo-container">
+        <div class="logo">
+            <div class="logo-circle">NS</div>
+            <div class="logo-text">NS TRAVELS</div>
+        </div>
+    </div>
+    <div class="nav-menu">
+        <a href="admin-dashboard.html" class="nav-item">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-text">Dashboard</span>
+        </a>
+        <a href="admin-packages.html" class="nav-item">
+            <span class="nav-icon">📦</span>
+            <span class="nav-text">Packages</span>
+        </a>
+        <a href="admin-hotel.html" class="nav-item">
+            <span class="nav-icon">🏨</span>
+            <span class="nav-text">Hotels</span>
+        </a>
+        <a href="admin-booking.html" class="nav-item">
+            <span class="nav-icon">📅</span>
+            <span class="nav-text">Bookings</span>
+        </a>
+        <a href="admin-users.html" class="nav-item">
+            <span class="nav-icon">👥</span>
+            <span class="nav-text">Users</span>
+        </a>
+        <a href="admin-payment.html" class="nav-item active">
+            <span class="nav-icon">💳</span>
+            <span class="nav-text">Payments</span>
+        </a>
+        <a href="login-select.html" class="nav-item">
+            <span class="nav-icon">🚪</span>
+            <span class="nav-text">Logout</span>
+        </a>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <!-- Header -->
+    <div class="header">
+        <div>
+            <h1 class="page-title">Payments</h1>
+            <p class="date">13/04/2025</p>
+        </div>
+        <div class="search-container">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" placeholder="Search payments...">
+        </div>
+        <div class="user-menu">
+            <div class="notification">
+                <span>🔔</span>
+                <div class="notification-badge">1</div>
+            </div>
+            <div class="avatar">A</div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-container">
+        <div class="stat-card">
+            <div class="stat-icon icon-blue">💳</div>
+            <div class="stat-value">42</div>
+            <div class="stat-label">Total Payment Methods</div>
+            <div class="stat-trend trend-up">+7.2% from last month</div>
+            <div class="progress-bar">
+                <div class="progress-fill fill-blue" style="width: 72%;"></div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon icon-green">💰</div>
+            <div class="stat-value">$12,450</div>
+            <div class="stat-label">Total Transactions</div>
+            <div class="stat-trend trend-up">+10.5% from last month</div>
+            <div class="progress-bar">
+                <div class="progress-fill fill-green" style="width: 85%;"></div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon icon-yellow">⚡</div>
+            <div class="stat-value">28</div>
+            <div class="stat-label">Active Cards</div>
+            <div class="stat-trend trend-up">+12.5% from last month</div>
+            <div class="progress-bar">
+                <div class="progress-fill fill-yellow" style="width: 65%;"></div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon icon-red">⏱️</div>
+            <div class="stat-value">14</div>
+            <div class="stat-label">Expired Cards</div>
+            <div class="stat-trend trend-down">-3.5% from last month</div>
+            <div class="progress-bar">
+                <div class="progress-fill fill-red" style="width: 45%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Management Section -->
+    <div class="management-section">
+        <div class="section-header">
+            <h2 class="section-title">Payment Management</h2>
+            <div class="action-buttons">
+                <button class="btn btn-outline" id="filterBtn">
+                    <span class="btn-icon">🔍</span>
+                    Filter
+                </button>
+                <button class="btn btn-outline" id="exportBtn">
+                    <span class="btn-icon">📤</span>
+                    Export
+                </button>
+                <button class="btn btn-primary" id="addPaymentBtn">
+                    <span class="btn-icon">➕</span>
+                    Add Payment
+                </button>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-container">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Card Holder Name</th>
+                    <th>Card Number</th>
+                    <th>CVV</th>
+                    <th>Expiration Date</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody id="paymentTableBody">
+                <!-- Empty state - will be replaced by actual data -->
+                <tr>
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <div class="empty-icon">💳</div>
+                            <p class="empty-text">No payment methods found</p>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Payment Modal -->
+<div class="modal-overlay" id="paymentModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="modal-title" id="modalTitle">Add Payment Method</h3>
+            <button class="close-btn" id="closeModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="paymentForm">
+                <input type="hidden" id="paymentId">
+
+                <!-- Card Type Selection -->
+                <div class="form-group">
+                    <label class="form-label">Card Type</label>
+                    <div class="card-type-selection">
+                        <div class="card-option" data-card-type="visa">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/2560px-Visa_Inc._logo.svg.png" alt="Visa">
+                        </div>
+                        <div class="card-option" data-card-type="mastercard">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/1280px-Mastercard-logo.svg.png" alt="MasterCard">
+                        </div>
+                        <div class="card-option" data-card-type="amex">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/American_Express_logo_%282018%29.svg/1200px-American_Express_logo_%282018%29.svg.png" alt="American Express">
+                        </div>
+                        <div class="card-option" data-card-type="discover">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Discover_Card_logo.svg/1280px-Discover_Card_logo.svg.png" alt="Discover">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="cardHolderName" class="form-label">Card Holder Name</label>
+                    <input type="text" id="cardHolderName" class="form-input" placeholder="John Smith" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="cardNumber" class="form-label">Card Number</label>
+                    <input type="text" id="cardNumber" class="form-input" placeholder="1234 5678 9012 3456" maxlength="19" required>
+                </div>
+
+                <div class="input-row">
+                    <div class="form-group">
+                        <label for="expirationDate" class="form-label">Expiration Date</label>
+                        <input type="text" id="expirationDate" class="form-input" placeholder="MM/YY" maxlength="5" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cvv" class="form-label">CVV</label>
+                        <input type="text" id="cvv" class="form-input" placeholder="123" maxlength="4" required>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" id="cancelBtn">Cancel</button>
+            <button class="btn btn-primary" id="savePaymentBtn">Save Payment</button>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-overlay delete-modal" id="deleteModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="modal-title">Delete Payment Method</h3>
+            <button class="close-btn" id="closeDeleteModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="delete-icon">🗑️</div>
+            <h4>Are you sure?</h4>
+            <p class="delete-text">You are about to delete this payment method. This action cannot be undone.</p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" id="cancelDeleteBtn">Cancel</button>
+            <button class="btn btn-primary" style="background-color: var(--danger);" id="confirmDeleteBtn">Delete</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const BASE_URL = "http://localhost:8080/api/payments";
+
+    // Load all payments from backend
+    function loadPayments() {
+        $.ajax({
+            url: BASE_URL + "/all",
+            method: "GET",
+            success: function (payments) {
+                $("#paymentTableBody").empty();
+                if (payments.length === 0) {
+                    $("#paymentTableBody").append(`
+                    <tr>
+                        <td colspan="6" class="text-center">No payment methods found.</td>
+                    </tr>
+                `);
+                } else {
+                    payments.forEach(payment => {
+                        const maskedNumber = payment.cardNumber ? payment.cardNumber.replace(/\d(?=\d{4})/g, "•") : 'N/A';
+                        $("#paymentTableBody").append(`
+                        <tr>
+                            <td>${payment.id}</td>
+                            <td>${payment.cardHolderName || 'N/A'}</td>
+                            <td>${maskedNumber}</td>
+                            <td>${payment.cvv ? '***' : 'N/A'}</td>
+                            <td>${payment.expirationDate || 'N/A'}</td>
+                            <td>
+                                <button onclick="editPayment(${payment.id})">Edit</button>
+                                <button onclick="deletePayment(${payment.id})">Delete</button>
+                            </td>
+                        </tr>
+                    `);
+                    });
+                }
+            },
+            error: function (xhr) {
+                console.error("Failed to load payments:", xhr);
+            }
+        });
+    }
+
+    // Add or update a payment
+    $("#paymentForm").on("submit", function (e) {
+        e.preventDefault();
+
+        const payment = {
+            id: $("#paymentId").val() || null,
+            cardHolderName: $("#cardHolderName").val(),
+            cardNumber: $("#cardNumber").val(),
+            cvv: $("#cvv").val(),
+            expirationDate: $("#expirationDate").val(),
+        };
+
+        $.ajax({
+            url: BASE_URL + "/save",
+            method: "POST",
+            contentType: "application/json",
+            data: JSON.stringify(payment),
+            success: function () {
+                $("#paymentForm")[0].reset();
+                $("#paymentId").val("");
+                loadPayments();
+            },
+            error: function (xhr) {
+                console.error("Failed to save payment:", xhr);
+            }
+        });
+    });
+
+    // Edit a payment (populate form)
+    function editPayment(id) {
+        $.ajax({
+            url: BASE_URL + "/" + id,
+            method: "GET",
+            success: function (payment) {
+                $("#paymentId").val(payment.id);
+                $("#cardHolderName").val(payment.cardHolderName);
+                $("#cardNumber").val(payment.cardNumber);
+                $("#cvv").val(payment.cvv);
+                $("#expirationDate").val(payment.expirationDate);
+            },
+            error: function (xhr) {
+                console.error("Failed to fetch payment:", xhr);
+            }
+        });
+    }
+
+    // Delete a payment
+    function deletePayment(id) {
+        if (confirm("Are you sure you want to delete this payment?")) {
+            $.ajax({
+                url: BASE_URL + "/" + id,
+                method: "DELETE",
+                success: function () {
+                    loadPayments();
+                },
+                error: function (xhr) {
+                    console.error("Failed to delete payment:", xhr);
+                }
+            });
+        }
+    }
+
+    // Load data on page load
+    $(document).ready(function () {
+        loadPayments();
+    });
+</script>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // DOM Elements
+        const addPaymentBtn = document.getElementById('addPaymentBtn');
+        const emptyStateAddBtn = document.getElementById('emptyStateAddBtn');
+        const paymentModal = document.getElementById('paymentModal');
+        const deleteModal = document.getElementById('deleteModal');
+        const closeModal = document.getElementById('closeModal');
+        const closeDeleteModal = document.getElementById('closeDeleteModal');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+        const savePaymentBtn = document.getElementById('savePaymentBtn');
+        const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+        const paymentForm = document.getElementById('paymentForm');
+        const modalTitle = document.getElementById('modalTitle');
+        const paymentTableBody = document.getElementById('paymentTableBody');
+        const cardOptions = document.querySelectorAll('.card-option');
+
+        // Form Elements
+        const paymentIdInput = document.getElementById('paymentId');
+        const cardHolderNameInput = document.getElementById('cardHolderName');
+        const cardNumberInput = document.getElementById('cardNumber');
+        const expirationDateInput = document.getElementById('expirationDate');
+        const cvvInput = document.getElementById('cvv');
+
+        // State
+        let payments = [];
+        let selectedCardType = '';
+        let currentPaymentId = null;
+
+        // Open Add Payment Modal
+        function openAddPaymentModal() {
+            modalTitle.textContent = 'Add Payment Method';
+            resetForm();
+            paymentModal.classList.add('active');
+        }
+
+        // Open Edit Payment Modal
+        function openEditPaymentModal(payment) {
+            modalTitle.textContent = 'Edit Payment Method';
+            resetForm();
+
+            // Fill form with payment data
+            paymentIdInput.value = payment.id;
+            cardHolderNameInput.value = payment.cardHolderName;
+            cardNumberInput.value = payment.cardNumber;
+            expirationDateInput.value = payment.expirationDate;
+            cvvInput.value = payment.cvv;
+
+            // Select card type if available
+            if (payment.cardType) {
+                selectCardByType(payment.cardType);
+            }
+
+            currentPaymentId = payment.id;
+            paymentModal.classList.add('active');
+        }
+
+        // Open Delete Confirmation Modal
+        function openDeleteModal(paymentId) {
+            currentPaymentId = paymentId;
+            deleteModal.classList.add('active');
+        }
+
+        // Close Modals
+        function closeModals() {
+            paymentModal.classList.remove('active');
+            deleteModal.classList.remove('active');
+            resetForm();
+            currentPaymentId = null;
+        }
+
+        // Reset Form
+        function resetForm() {
+            paymentForm.reset();
+            paymentIdInput.value = '';
+            cardOptions.forEach(opt => opt.classList.remove('selected'));
+            selectedCardType = '';
+        }
+
+        // Select Card by Type
+        function selectCardByType(type) {
+            cardOptions.forEach(opt => {
+                if (opt.getAttribute('data-card-type') === type) {
+                    opt.classList.add('selected');
+                    selectedCardType = type;
+                }
+            });
+        }
+
+        // Format Card Number
+        function formatCardNumber(value) {
+            const v = value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+            const matches = v.match(/\d{4,16}/g);
+            const match = matches && matches[0] || '';
+            const parts = [];
+
+            for (let i = 0, len = match.length; i < len; i += 4) {
+                parts.push(match.substring(i, i + 4));
+            }
+
+            if (parts.length) {
+                return parts.join(' ');
+            } else {
+                return value;
+            }
+        }
+
+        // Format Expiration Date
+        function formatExpirationDate(value) {
+            const v = value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+
+            if (v.length >= 2) {
+                return v.substring(0, 2) + '/' + v.substring(2);
+            }
+
+            return v;
+        }
+
+        // Save Payment
+        function savePayment() {
+            if (!validateForm()) return;
+
+            const payment = {
+                id: paymentIdInput.value || Date.now().toString(),
+                cardType: selectedCardType,
+                cardHolderName: cardHolderNameInput.value,
+                cardNumber: cardNumberInput.value,
+                expirationDate: expirationDateInput.value,
+                cvv: cvvInput.value
+            };
+
+            if (currentPaymentId) {
+                // Update existing payment
+                const index = payments.findIndex(p => p.id === currentPaymentId);
+                if (index !== -1) {
+                    payments[index] = payment;
+                }
+            } else {
+                // Add new payment
+                payments.push(payment);
+            }
+
+            renderPayments();
+            closeModals();
+        }
+
+        // Delete Payment
+        function deletePayment() {
+            if (currentPaymentId) {
+                payments = payments.filter(p => p.id !== currentPaymentId);
+                renderPayments();
+                closeModals();
+            }
+        }
+
+        // Validate Form
+        function validateForm() {
+            if (!cardHolderNameInput.value) {
+                alert('Please enter card holder name');
+                return false;
+            }
+
+            if (!cardNumberInput.value || cardNumberInput.value.replace(/\s/g, '').length < 15) {
+                alert('Please enter a valid card number');
+                return false;
+            }
+
+            if (!expirationDateInput.value || !expirationDateInput.value.includes('/')) {
+                alert('Please enter a valid expiration date (MM/YY)');
+                return false;
+            }
+
+            if (!cvvInput.value || cvvInput.value.length < 3) {
+                alert('Please enter a valid CVV');
+                return false;
+            }
+
+            return true;
+        }
+
+        // Render Payments Table
+        function renderPayments() {
+            if (payments.length === 0) {
+                paymentTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="6">
+                                <div class="empty-state">
+                                    <div class="empty-icon">💳</div>
+                                    <p class="empty-text">No payment methods found</p>
+                                    <button class="btn btn-primary" id="emptyStateAddBtn">
+                                        <span class="btn-icon">➕</span>
+                                        Add Payment Method
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+
+                document.getElementById('emptyStateAddBtn').addEventListener('click', openAddPaymentModal);
+            } else {
+                let html = '';
+
+                payments.forEach(payment => {
+                    // Mask card number for display
+                    const maskedNumber = payment.cardNumber.replace(/\d(?=\d{4})/g, "•");
+
+                    html += `
+                            <tr>
+                                <td>${payment.id}</td>
+                                <td>${payment.cardHolderName}</td>
+                                <td class="card-number">${maskedNumber}</td>
+                                <td>***</td>
+                                <td>${payment.expirationDate}</td>
+                                <td>
+                                    <div class="action-cell">
+                                        <div class="action-btn edit-btn" data-id="${payment.id}">✏️</div>
+                                        <div class="action-btn delete-btn" data-id="${payment.id}">🗑️</div>
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                });
+
+                paymentTableBody.innerHTML = html;
+
+                // Add event listeners to edit and delete buttons
+                document.querySelectorAll('.edit-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const paymentId = this.getAttribute('data-id');
+                        const payment = payments.find(p => p.id === paymentId);
+                        if (payment) {
+                            openEditPaymentModal(payment);
+                        }
+                    });
+                });
+
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const paymentId = this.getAttribute('data-id');
+                        openDeleteModal(paymentId);
+                    });
+                });
+            }
+        }
+
+        // Event Listeners
+        addPaymentBtn.addEventListener('click', openAddPaymentModal);
+        emptyStateAddBtn.addEventListener('click', openAddPaymentModal);
+        closeModal.addEventListener('click', closeModals);
+        closeDeleteModal.addEventListener('click', closeModals);
+        cancelBtn.addEventListener('click', closeModals);
+        cancelDeleteBtn.addEventListener('click', closeModals);
+        savePaymentBtn.addEventListener('click', savePayment);
+        confirmDeleteBtn.addEventListener('click', deletePayment);
+
+        // Card Type Selection
+        cardOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                cardOptions.forEach(opt => opt.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedCardType = this.getAttribute('data-card-type');
+            });
+        });
+
+        // Input Formatting
+        cardNumberInput.addEventListener('input', function() {
+            this.value = formatCardNumber(this.value);
+        });
+
+        expirationDateInput.addEventListener('input', function() {
+            this.value = formatExpirationDate(this.value);
+        });
+
+        cvvInput.addEventListener('input', function() {
+            this.value = this.value.replace(/\D/g, '');
+        });
+
+        // Initialize
+        renderPayments();
+    });
+</script>
+</body>
+</html>
